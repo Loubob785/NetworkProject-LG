@@ -1,0 +1,29 @@
+! R1 — AS 65001, edge router
+! BGP Lab, built Dec 10, 2026 (Cisco Packet Tracer, 1941)
+hostname R1
+!
+interface Loopback0
+ ip address 1.1.1.1 255.255.255.255
+!
+interface GigabitEthernet0/0
+ ip address 192.168.12.1 255.255.255.252
+ no shutdown
+!
+interface GigabitEthernet0/1
+ ip address 203.0.113.1 255.255.255.252
+ no shutdown
+!
+router ospf 1
+ network 192.168.12.0 0.0.0.3 area 0
+ network 1.1.1.1 0.0.0.0 area 0
+!
+router bgp 65001
+ bgp router-id 1.1.1.1
+ bgp log-neighbor-changes
+ no synchronization
+ neighbor 203.0.113.2 remote-as 65002
+ neighbor 192.168.12.2 remote-as 65003
+ network 1.1.1.1 mask 255.255.255.255
+ network 10.1.0.0 mask 255.255.255.0
+!
+end

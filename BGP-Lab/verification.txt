@@ -1,0 +1,113 @@
+BGP Lab — verification output
+Built and verified December 10, 2026
+
+============================================================
+OSPF adjacency (R1)
+============================================================
+R1#show ip ospf neighbor
+Neighbor 192.168.12.2 in FULL state.
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           1   FULL/BDR        00:00:37    192.168.12.2    GigabitEthernet0/0
+
+============================================================
+eBGP neighbor state
+============================================================
+R1#show ip bgp summary
+BGP router identifier 1.1.1.1, local AS number 65001
+BGP table version is 8, main routing table version 6
+6 network entries using 792 bytes of memory
+6 path entries using 312 bytes of memory
+4/5 BGP path/bestpath attribute entries using 828 bytes of memory
+3 BGP AS-PATH entries using 72 bytes of memory
+0 BGP route-map cache entries using 0 bytes of memory
+0 BGP filter-list cache entries using 0 bytes of memory
+Bitfield cache entries: current 1 (at peak 1) using 32 bytes of memory
+BGP using 2036 total bytes of memory
+BGP activity 5/0 prefixes, 6/0 paths, scan interval 60 secs
+
+Neighbor          V            AS     MsgRcvd     MsgSent      TblVer     InQ     OutQ      Up/Down        State/PfxRcd
+203.0.113.2     4    65002                  112                108                  8          0              0        01:46:39                  4
+192.168.12.2    4   65003                   96                  93                   8          0              0         01:31:45                 4
+
+R2#show ip bgp summary
+ BGP router identifier 2.2.2.2, local AS number 65003
+BGP table version is 8, main routing table version 6
+6 network entries using 792 bytes of memory
+6 path entries using 312 bytes of memory
+4/3 BGP path/bestpath attribute entries using 644 bytes of memory
+3 BGP AS-PATH entries using 72 bytes of memory
+0 BGP route-map cache entries using 0 bytes of memory
+0 BGP filter-list cache entries using 0 bytes of memory
+Bitfield cache entries: current 1 (at peak 1) using 32 bytes of memory
+BGP using 1852 total bytes of memory
+BGP activity 5/0 prefixes, 6/0 paths, scan interval 60 secs
+
+Neighbor        V             AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+192.168.12.1   4    65001             100               94              8         0          0  01:32:07                   4
+
+R3#show ip bgp summary
+BGP router identifier 3.3.3.3, local AS number 65002
+BGP table version is 7, main routing table version 6
+5 network entries using 660 bytes of memory
+5 path entries using 260 bytes of memory
+3/3 BGP path/bestpath attribute entries using 552 bytes of memory
+3 BGP AS-PATH entries using 72 bytes of memory
+0 BGP route-map cache entries using 0 bytes of memory
+0 BGP filter-list cache entries using 0 bytes of memory
+Bitfield cache entries: current 1 (at peak 1) using 32 bytes of memory
+BGP using 1576 total bytes of memory
+BGP activity 5/0 prefixes, 5/0 paths, scan interval 60 secs
+
+Neighbor        V             AS        MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+203.0.113.1    4      65001                    115             111                 7     0          0   01:49:05            4
+
+============================================================
+BGP routes on R1 (captured during the build)
+============================================================
+R1#show ip route bgp
+B    2.2.2.2 [20/0] via 192.168.12.2, 00:00:00
+B    3.3.3.3 [20/0] via 203.0.113.2, 00:00:00
+B    10.1.0.0 [20/0] via 192.168.12.2, 00:00:00
+B    10.2.0.0 [20/0] via 203.0.113.2, 00:00:00
+
+============================================================
+BGP routes on R2 (captured during the build, before PC-B
+was cabled — 10.2.0.0/24 appeared after, see note)
+============================================================
+R2#show ip route bgp
+B    1.1.1.1 [20/0] via 192.168.12.1, 00:00:00
+B    3.3.3.3 [20/0] via 192.168.12.1, 00:00:00
+
+Note: 10.2.0.0/24 was missing at first because R3's LAN interface
+was down with nothing cabled — BGP cannot advertise a route that
+is not in the routing table. After cabling PC-B to R3 Gig0/1,
+10.2.0.0/24 appeared on R2 via 192.168.12.1, and 10.1.0.0/24
+appeared on R3 via 203.0.113.1.
+
+R2#show ip route bgp
+B    1.1.1.1 [20/0] via 192.168.12.1, 00:00:00
+B    3.3.3.3 [20/0] via 192.168.12.1, 00:00:00
+B    10.2.0.0/24 [20/0] via 192.168.12.1, 00:00:00
+
+R3#show ip route bgp
+B    1.1.1.1 [20/0] via 203.0.113.1, 00:00:00
+B    2.2.2.2 [20/0] via 203.0.113.1, 00:00:00
+B    10.1.0.0/24 [20/0] via 203.0.113.1, 00:00:00
+
+============================================================
+End-to-end connectivity
+============================================================
+PC-A (10.1.0.10) ping 10.2.0.10 (PC-B): successful after
+correcting PC-A's default gateway from 10.0.10.1 to 10.1.0.1.
+Path: PC-A -> R2 (AS 65003) -> R1 (AS 65001) -> R3 (AS 65002) -> PC-B
+Pinging 10.2.0.10 with 32 bytes of data:
+
+Reply from 10.2.0.10: bytes=32 time<1ms TTL=125
+Reply from 10.2.0.10: bytes=32 time=1ms TTL=125
+Reply from 10.2.0.10: bytes=32 time<1ms TTL=125
+Reply from 10.2.0.10: bytes=32 time<1ms TTL=125
+
+Ping statistics for 10.2.0.10:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 1ms, Average = 0ms
