@@ -1,0 +1,29 @@
+! R2 — AS 65003, inside router
+! BGP Lab, built Dec 10, 2026 (Cisco Packet Tracer, 1941)
+hostname R2
+!
+interface Loopback0
+ ip address 2.2.2.2 255.255.255.255
+!
+interface GigabitEthernet0/0
+ ip address 192.168.12.2 255.255.255.252
+ no shutdown
+!
+interface GigabitEthernet0/1
+ ip address 10.1.0.1 255.255.255.0
+ no shutdown
+!
+router ospf 1
+ network 192.168.12.0 0.0.0.3 area 0
+ network 2.2.2.2 0.0.0.0 area 0
+ network 10.1.0.0 0.0.0.255 area 0
+!
+router bgp 65003
+ bgp router-id 2.2.2.2
+ bgp log-neighbor-changes
+ no synchronization
+ neighbor 192.168.12.1 remote-as 65001
+ network 10.1.0.0 mask 255.255.255.0
+ network 2.2.2.2 mask 255.255.255.255
+!
+end
